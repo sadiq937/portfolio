@@ -71,7 +71,7 @@ function socialLinks() {
   if (P.linkedin) h += `<a href="${esc(P.linkedin)}" rel="noopener" target="_blank">${icon.in}LinkedIn</a>`;
   if (P.github) h += `<a href="${esc(P.github)}" rel="noopener" target="_blank">${icon.gh}GitHub</a>`;
   if (P.showPhone && P.phone) h += `<a href="tel:${esc(P.phone.replace(/[^+\d]/g, ""))}">${icon.phone}${esc(P.phone)}</a>`;
-  return h + `<span style="display:inline-flex;gap:7px;align-items:center;color:var(--muted)">${icon.pin}${esc(P.location)}</span>`;
+  return h + `<span style="display:inline-flex;gap:7px;align-items:center;color:var(--muted)">${icon.pin}${esc(P.location)}${P.relocation ? " · " + esc(P.relocation) : ""}</span>`;
 }
 $("#quick").innerHTML = socialLinks();
 if (P.linkedin) $("#contact-cta").insertAdjacentHTML("beforeend", `<a class="btn" href="${esc(P.linkedin)}" rel="noopener" target="_blank">${icon.in} LinkedIn</a>`);
@@ -136,10 +136,10 @@ function makeFlow(row, nodes, opts = {}) {
 }
 makeFlow($("#hero-flow"), [
   ["Data sources", "Ops systems · APIs · events"],
-  ["Ingestion", "Kafka · Event Hubs · Glue · ADF"],
-  ["Processing", "Spark · Databricks"],
-  ["Lakehouse / warehouse", "Delta Lake · Snowflake"],
-  ["AI & analytics", "LangChain · Bedrock · BI"],
+  ["Ingestion", "ADF · Event Hubs · IBM MQ"],
+  ["Processing", "Spark · Databricks · Fabric"],
+  ["Lakehouse", "OneLake · Delta Lake"],
+  ["AI & analytics", "Azure AI Search · AI Foundry · Power BI"],
 ]);
 
 /* ---------- metrics ---------- */
@@ -187,11 +187,11 @@ $("#about-text").innerHTML = D.about.map((t) => `<p>${esc(t)}</p>`).join("");
 const prof = [
   ["Designation", P.title],
   ["Experience", `${P.years} years · current: Senior Data Engineer – GenAI Specialist, American Airlines`],
-  ["Specializations", "Cloud data platforms · batch & streaming pipelines · lakehouse · RAG & AI data infrastructure"],
-  ["Key technologies", "Python, SQL, PySpark · AWS Glue, Bedrock · Azure Databricks, ADF, Synapse · Snowflake · Kafka · LangChain"],
+  ["Specializations", "Lakehouse platforms · batch & real-time streaming · RAG pipelines & LLM evaluation · data governance"],
+  ["Key technologies", "Microsoft Fabric · Azure Databricks · PySpark · Event Hubs · ADF · Azure AI Search · Azure AI Foundry · AWS Glue & Redshift"],
   ["Industries", "Aviation · Financial services · Healthcare"],
   ["Education", "MS Data Science, Rutgers (4.0) · B.Tech, GVPCE"],
-  ["Location", P.location],
+  ["Location", P.relocation ? `${P.location} · ${P.relocation}` : P.location],
   ["Email", P.email],
 ];
 $("#profile").innerHTML = prof.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("");
@@ -259,8 +259,8 @@ function renderCase(slug) {
   add("challenge", "Business challenge", `<p>${esc(p.challenge)}</p>`);
   add("role", "My role", `<ul>${p.role.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`);
   add("architecture", "Representative architecture", `<p class="muted">Select a component. This is a representative view based on my résumé — not the employer's production design.</p><div class="arch-panel"><div class="flow"><div class="flow-row" id="cs-flow"></div></div><div class="arch-detail" id="cs-detail" aria-live="polite"></div></div>`);
-  if (p.beforeAfter) { const b = p.beforeAfter; add("performance", "Before and after", bars([{ l: "Before", v: b.before, t: b.beforeLabel, c: "var(--muted)" }, { l: "After", v: b.after, t: b.afterLabel, c: "var(--good)" }], b.before) + `<p class="note">${esc(b.label)}. “After” is drawn at 90 min, the upper bound of “under 90 minutes”.</p>`); }
-  if (p.throughput) add("outcomes", "Throughput and outcomes", `<p class="muted">Peak event load (events/second, 0–6,000 scale)</p>${bars([{ l: "Low peak", v: 3000, t: "3,000/s", c: "var(--accent)" }, { l: "High peak", v: 5000, t: "5,000/s", c: "var(--accent2)" }], 6000)}<p class="muted" style="margin-top:22px">Model outcomes, indexed to the previous baseline = 100</p>${bars([{ l: "Fraud caught", v: 120, t: "~120 (+20%)", c: "var(--good)" }, { l: "False pos.", v: 85, t: "~85 (−15%)", c: "var(--accent)" }], 130)}`);
+  if (p.beforeAfter) { const b = p.beforeAfter; add("performance", "Before and after", bars([{ l: "Before", v: b.before, t: b.beforeLabel, c: "var(--muted)" }, { l: "After", v: b.after, t: b.afterLabel, c: "var(--good)" }], b.before) + `<p class="note">${esc(b.label)}, before and after.</p>`); }
+  if (p.throughput) add("outcomes", "Throughput and outcomes", `<p class="muted">Peak event load (events/second, 0–6,000 scale)</p>${bars([{ l: "Low peak", v: 3000, t: "3,000/s", c: "var(--accent)" }, { l: "High peak", v: 5000, t: "5,000/s", c: "var(--accent2)" }], 6000)}<p class="muted" style="margin-top:22px">Model outcomes, indexed to the previous baseline = 100</p>${bars([{ l: "Detection", v: 120, t: "~120 (+20%)", c: "var(--good)" }, { l: "False pos.", v: 85, t: "85 (−15%)", c: "var(--accent)" }, { l: "Low-risk alerts", v: 90, t: "90 (−10%)", c: "var(--accent2)" }], 130)}`);
   if (p.details && p.details.length) add("how", "How it was built", `<div class="dl">${p.details.map(([a, b]) => `<div><b>${esc(a)}</b><p style="margin:4px 0 0">${esc(b)}</p></div>`).join("")}</div>`);
   add("tech", "Technologies", `<div class="tags">${p.tech.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>`);
   add("considerations", "Engineering considerations", `<p class="muted">General engineering perspective, not a description of the production system.</p><ul>${p.considerations.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`);
