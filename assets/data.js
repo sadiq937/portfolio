@@ -20,7 +20,7 @@ window.PORTFOLIO = {
     linkedin: "",
     // Your GitHub profile. Empty = hidden.
     github: "https://github.com/sadiq937",
-    resume: "sadiq_resume.pdf",
+    resume: "documents/sadiq_resume.pdf",
     headshot: "images/headshot.jpg",
     intro:
       "I build the data platforms that AI and analytics run on: lakehouses on Microsoft Fabric and Databricks, real-time streaming pipelines, and the RAG and evaluation layer behind enterprise AI agents. 9+ years across aviation, payments and healthcare.",
